@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .breadcrumb-nav {
+    background: #f3f4f6;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .breadcrumb-nav nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .breadcrumb-nav a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .breadcrumb-nav a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+  }
+
+  .breadcrumb-nav span {
+    color: #6b7280;
+  }
+
+  .breadcrumb-separator {
+    color: #d1d5db;
+    margin: 0 0.5rem;
+  }
+
+  .agent-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+  }
+
+  .agent-info {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .agent-avatar-lg {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .agent-details h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .agent-details p {
+    margin: 0.25rem 0;
+    font-size: 0.95rem;
+    opacity: 0.95;
+  }
+
+  .contact-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .contact-btn {
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .contact-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.7);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 50px;
+    border: 2px solid #e5e7eb;
+    background: white;
+    color: #374151;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    border-color: #2563eb;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+  }
+
+  .properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .property-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    border: 1px solid #e5e7eb;
+  }
+
+  .property-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-4px);
+  }
+
+  .property-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .property-info {
+    padding: 1.5rem;
+  }
+
+  .property-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .property-address {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .property-specs {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: #374151;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .property-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 1rem;
+  }
+
+  .property-type {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #2563eb;
+    margin-right: 0.5rem;
+  }
+
+  .property-type.rent {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .property-type.sale {
+    background: #dbeafe;
+    color: #0369a1;
+  }
+
+  .property-type.lease {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .view-btn {
+    display: inline-block;
+    padding: 0.65rem 1.25rem;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .view-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state h3 {
+    color: #374151;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    color: #6b7280;
+  }
+</style>
+
+<!-- Breadcrumb Navigation -->
+<div class="breadcrumb-nav">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <a href="{{ url_for('auth.see_properties') }}">
+        <i class="fas fa-home"></i> All Properties
+      </a>
+      <span class="breadcrumb-separator">/</span>
+      <span>{{ agent.surname }}'s Properties</span>
+    </nav>
+  </div>
+</div>
+
+<div class="agent-banner" style= "padding: 5rem 0;">
+  <div class="container">
+    <a href="{{ url_for('auth.agent_properties', user_id=agent.id) }}" style="text-decoration: none; color: inherit;">
+      <div class="agent-info">
+        <img src="{{ url_for('static', filename='uploads/' + (profile.profile_picture if profile and profile.profile_picture else 'placeholder-profile.png')) }}" alt="Agent" class="agent-avatar-lg">
+        <div class="agent-details">
+          <h2>{{ agent.surname }} {{ agent.othernames }}</h2>
+          <p>📞 {{ profile.phone if profile and profile.phone else 'Phone not available' }}</p>
+          <p>📧 {{ agent.email }}</p>
+          <p style="font-size: 0.9rem; opacity: 0.8;">Trusted Real Estate Professional</p>        
+        {% if profile and profile.phone %}
+        <div class="contact-buttons">
+          <a href="tel:{{ profile.phone }}" class="contact-btn">
+            <i class="fas fa-phone"></i> Call
+          </a>
+          <a href="https://wa.me/{{ profile.phone.replace(' ', '').replace('-', '').replace('(', '').replace(')', '') }}?text=Hello%20I%20would%20like%20to%20inquire%20about%20your%20properties" target="_blank" class="contact-btn">
+            <i class="fab fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+        {% endif %}        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="container py-4">
+  <h3 class="mb-4">Browse Properties by Category</h3>
+  
+  <div class="filter-tabs">
+    <a href="{{ url_for('auth.agent_properties', user_id=agent.id) }}" class="filter-btn {% if not listing_type %}active{% endif %}">
+      All Properties ({{ properties|length }})
+    </a>
+    <a href="{{ url_for('auth.agent_properties', user_id=agent.id, listing_type='rent') }}" class="filter-btn {% if listing_type == 'rent' %}active{% endif %}">
+      For Rent
+    </a>
+    <a href="{{ url_for('auth.agent_properties', user_id=agent.id, listing_type='sale') }}" class="filter-btn {% if listing_type == 'sale' %}active{% endif %}">
+      For Sale
+    </a>
+    <a href="{{ url_for('auth.agent_properties', user_id=agent.id, listing_type='lease') }}" class="filter-btn {% if listing_type == 'lease' %}active{% endif %}">
+      For Lease / Short Let
+    </a>
+  </div>
+
+  {% if properties %}
+  <div class="properties-grid">
+    {% for prop in properties %}
+    <div class="property-card">
+      {% if prop.images %}
+        <img src="{{ url_for('static', filename='uploads/' + prop.images.split(',')[0]) }}" alt="{{ prop.title }}" class="property-image">
+      {% else %}
+        <div class="property-image" style="background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #9ca3af;">No Image</div>
+      {% endif %}
+      
+      <div class="property-info">
+        <h4 class="property-title">{{ prop.title }}</h4>
+        <p class="property-address">📍 {{ prop.address }}</p>
+        
+        <div class="property-specs">
+          <span>🛏 {{ prop.bedrooms or 0 }} Beds</span>
+          <span>🛁 {{ prop.bathrooms or 0 }} Baths</span>
+        </div>
+
+        <div class="property-price">${{ "{:,.0f}".format(prop.price) if prop.price else 'N/A' }}</div>
+
+        <div style="margin-bottom: 1rem;">
+          {% if prop.listing_type == 'rent' %}
+            <span class="property-type rent">For Rent</span>
+          {% elif prop.listing_type == 'sale' %}
+            <span class="property-type sale">For Sale</span>
+          {% elif prop.listing_type == 'lease' %}
+            <span class="property-type lease">For Lease</span>
+          {% endif %}
+        </div>
+
+        <a href="{{ url_for('auth.properties_details', property_id=prop.id) }}" class="view-btn">View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">🏠</div>
+    <h3>No Properties Found</h3>
+    <p>
+      {% if listing_type %}
+        This agent doesn't have any properties listed for {{ listing_type | title }}.
+      {% else %}
+        This agent hasn't listed any properties yet.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock content %}

@@ -1,0 +1,103 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Edit Property · Dashboard{% endblock title %}
+
+{% block content %}
+<div class="pt-4">
+  <h2 class="h3 mb-3">Edit listing</h2>
+
+  <div class="row">
+    <div class="col-lg-8 mb-4">
+      <div class="card shadow-sm card-modern">
+        <form id="propertyEditForm" method="post" action="{{ url_for('auth.edit_property', property_id=property.id) }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="card-body p-4">
+
+            <div class="mb-3">
+              <label class="form-label">Title</label>
+              <input name="title" class="form-control" placeholder="Title" value="{{ property.title }}" required>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Price</label>
+                <input name="price" class="form-control" placeholder="e.g 300000" value="{{ property.price if property.price else '' }}">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Listing Type</label>
+                <select class="form-select" name="listing_type">
+                  <option value="">Choose...</option>
+                  <option value="sale" {% if property.listing_type == 'sale' %}selected{% endif %}>Sale</option>
+                  <option value="rent" {% if property.listing_type == 'rent' %}selected{% endif %}>Rent</option>
+                  <option value="lease" {% if property.listing_type == 'lease' %}selected{% endif %}>Lease</option>
+                  <option value="short-lease" {% if property.listing_type == 'short-lease' %}selected{% endif %}>Short-lease</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Bedrooms</label>
+                <input name="bedrooms" class="form-control" value="{{ property.bedrooms if property.bedrooms is not none else '' }}">
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">State</label>
+                <input list="stateEditDatalist" id="stateEditInput" name="state" class="form-control" value="{{ property.state if property.state else '' }}">
+                <datalist id="stateEditDatalist"></datalist>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">LGA</label>
+                <input list="lgaEditDatalist" id="lgaEditInput" name="lga" class="form-control" value="{{ property.lga if property.lga else '' }}">
+                <datalist id="lgaEditDatalist"></datalist>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Area</label>
+                <input name="area" class="form-control" value="{{ property.area if property.area else '' }}">
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <label class="form-label">Address</label>
+              <input name="address" class="form-control" value="{{ property.address if property.address else '' }}">
+
+            <div class="mt-3">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="5">{{ property.description or '' }}</textarea>
+            </div>
+
+            <div class="mt-3">
+              <label class="form-label">Add Images (optional)</label>
+              <input name="images" type="file" class="form-control" accept="image/*" multiple>
+              <small class="text-muted">Uploading images will append to existing images.</small>
+              {% if property.images %}
+                <div class="mt-2 small text-muted">Existing images: {{ property.images.split(',')|length }} image(s)</div>
+              {% endif %}
+            </div>
+
+            <script>
+              (function(){
+                // populate state/lga datalists for edit form
+                const stateInput = document.getElementById('stateEditInput');
+                const lgaInput = document.getElementById('lgaEditInput');
+                const stateList = document.getElementById('stateEditDatalist');
+                const lgaList = document.getElementById('lgaEditDatalist');
+                let locations = {};
+                function populateDatalist(el, items){ if(!el) return; el.innerHTML = ''; items = items || []; Array.from(new Set(items.filter(Boolean))).forEach(i=>{ const o = document.createElement('option'); o.value = i; el.appendChild(o); }); }
+                function fetchLocations(){ fetch('/static/data/locations.json').then(r=>r.json()).then(d=>{ locations = d || {}; populateDatalist(stateList, Object.keys(locations).sort()); if(stateInput && stateInput.value) populateLgas(); }).catch(()=>{}); }
+                function populateLgas(){ const s = stateInput && stateInput.value && stateInput.value.trim(); populateDatalist(lgaList, s && locations[s] ? Object.keys(locations[s]).sort() : []);} 
+                document.addEventListener('DOMContentLoaded', function(){ fetchLocations(); stateInput && stateInput.addEventListener('input', populateLgas); });
+              })();
+            </script>
+
+            <div class="d-flex justify-content-end mt-4">
+              <a href="{{ url_for('auth.dashboard_properties') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

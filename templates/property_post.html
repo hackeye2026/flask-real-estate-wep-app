@@ -1,0 +1,1265 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Post a Property · Dashboard{% endblock title %}
+
+{% block content %}
+<style>
+  /* Modern Design Variables */
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --text-muted: #6b7280;
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--gray-50) 0%, #f3f4f6 100%);
+    min-height: 100vh;
+  }
+
+  .container-fluid, .container {
+    background: transparent;
+  }
+
+  /* Header Styling */
+  .pt-4 h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 2rem;
+  }
+
+  /* Stepper Styling */
+  .stepper-wrapper {
+    margin-bottom: 3rem;
+    margin-top: 2rem;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .stepper::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    left: 60px;
+    right: 60px;
+    height: 2px;
+    background: var(--gray-200);
+    z-index: 0;
+  }
+
+  .stepper .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+    position: relative;
+    flex: 1;
+  }
+
+  .stepper .circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 1.25rem;
+    border: 2px solid var(--gray-200);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+  }
+
+  .stepper .step.active .circle {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.2);
+    transform: scale(1.08);
+  }
+
+  .stepper .label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+  }
+
+  .stepper .step.active .label {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* Card Styling */
+  .card-modern {
+    border-radius: 16px;
+    border: none;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+  }
+
+  .card-modern:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-modern .card-body {
+    padding: 2.5rem;
+  }
+
+  /* Form Labels */
+  .form-label {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  /* Modern Form Controls */
+  .form-control.modern,
+  .form-select.modern {
+    border-radius: 10px;
+    border: 1.5px solid var(--gray-200);
+    padding: 0.75rem 1rem;
+    background: var(--gray-50);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    color: var(--gray-900);
+  }
+
+  .form-control.modern:focus,
+  .form-select.modern:focus {
+    background: white;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    outline: none;
+  }
+
+  .form-control.modern::placeholder {
+    color: var(--text-muted);
+  }
+
+  /* Section Headings */
+  .step-content h4 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 2rem;
+  }
+
+  .step-content h5 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Form Check Styling */
+  .form-check {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 6px;
+    border: 2px solid var(--gray-200);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .form-check-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .form-check-label {
+    cursor: pointer;
+    margin-left: 0.75rem;
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: 0;
+  }
+
+  /* Inline form checks */
+  .form-check.form-check-inline {
+    margin-right: 2rem;
+    margin-bottom: 0;
+  }
+
+  /* Purpose pill buttons */
+  .purpose-group {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .purpose-input {
+    display: none;
+  }
+
+  .purpose-pill {
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    color: var(--gray-700);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: 0 2px 6px rgba(16,24,40,0.04);
+  }
+
+  .purpose-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16,24,40,0.06);
+  }
+
+  .purpose-input:checked + .purpose-pill {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.18);
+  }
+
+  /* Button Styling */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: none;
+    padding: 0.875rem 2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    color: white;
+  }
+
+  .btn-outline-secondary {
+    border-radius: 10px;
+    border: 1.5px solid var(--gray-200);
+    padding: 0.875rem 2rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    transition: all 0.3s ease;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--primary-light);
+  }
+
+  /* Sidebar Card */
+  .sidebar-card {
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    border: none;
+    transition: all 0.3s ease;
+  }
+
+  .sidebar-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-card h6 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar-card p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .btn-cta {
+    background: linear-gradient(135deg, #ec4899 0%, #d946ef 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
+    color: white;
+  }
+
+  /* File Drop Area */
+  .file-drop {
+    position: relative;
+    border: 2px dashed var(--gray-200);
+    border-radius: 12px;
+    background: var(--primary-light);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .file-drop:hover {
+    border-color: var(--primary);
+    background: rgba(37, 99, 235, 0.12);
+  }
+
+  .file-drop.dragover {
+    border-color: var(--primary);
+    background: rgba(37, 99, 235, 0.15);
+  }
+
+  .file-drop input[type=file] {
+    opacity: 0;
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .file-drop p, .file-drop small {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  /* Image Previews */
+  .image-previews {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .image-preview-item {
+    position: relative;
+    display: inline-block;
+  }
+
+  .image-previews img {
+    width: 110px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    display: block;
+  }
+
+  .image-previews img:hover {
+    transform: scale(1.05) translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.5);
+  }
+
+  .image-remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    padding: 0;
+    opacity: 0;
+  }
+
+  .image-preview-item:hover .image-remove-btn {
+    opacity: 1;
+  }
+
+  .image-remove-btn:hover {
+    background: #dc2626;
+    transform: scale(1.1);
+  }
+
+  .file-count-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+
+  .file-count-badge.hidden {
+    display: none;
+  }
+
+  /* Modern checkbox + feature card styles */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .feature-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--gray-200);
+    background: white;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(16,24,40,0.04);
+  }
+
+  .feature-card input[type="checkbox"] {
+    display: inline-block;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .feature-card .feature-label {
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-left: 6px;
+  }
+
+  .feature-card.selected {
+    background: linear-gradient(180deg, rgba(37,99,235,0.06), rgba(37,99,235,0.03));
+    border-color: var(--primary);
+  }
+
+  .feature-card.selected .feature-label {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 991px) {
+    .stepper {
+      gap: 1rem;
+    }
+
+    .stepper::before {
+      display: none;
+    }
+
+    .stepper .circle {
+      width: 48px;
+      height: 48px;
+      font-size: 1rem;
+    }
+
+    .card-modern .card-body {
+      padding: 1.5rem;
+    }
+  }
+
+  /* Step content show/hide */
+  .step-content.d-none {
+    display: none !important;
+  }
+
+  .step-content {
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Button Navigation Styling */
+  .d-flex.justify-content-end,
+  .d-flex.justify-content-between {
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--gray-200);
+  }
+
+  /* Step content spacing */
+  .step-content .mb-3 {
+    margin-bottom: 1.5rem;
+  }
+
+  .step-content .row.g-3 {
+    margin-bottom: 1.5rem;
+  }
+
+  /* Improve form group spacing */
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+
+  /* Better input group styling */
+  .input-group-text {
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-200);
+    border-left: none;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .input-group .form-control {
+    border-radius: 10px 0 0 10px 0 !important;
+  }
+
+  .input-group .input-group-text {
+    border-radius: 0 10px 10px 0;
+  }
+
+</style>
+
+<div class="pt-4">
+  <h2 class="h3 mb-3">Good day, {{ user.surname }} {{ user.othernames }}</h2>
+
+  <!-- Stepper -->
+  <div class="stepper-wrapper mb-4">
+    <div class="stepper position-relative">
+      {# <div class="progress-line" aria-hidden></div> #}
+      <div class="step" data-step="1">
+        <div class="circle">1</div>
+        <div class="label">Address</div>
+      </div>
+      <div class="step" data-step="2">
+        <div class="circle">2</div>
+        <div class="label">Basic info</div>
+      </div>
+      <div class="step" data-step="3">
+        <div class="circle">3</div>
+        <div class="label">Photos</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8 mb-4">
+      <div class="card shadow-sm card-modern">
+        <form id="propertyPostForm" method="post" action="{{ url_for('auth.add_property') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="card-body p-4">
+            <!-- Step 1 -->
+            <div class="step-content" id="step-1">
+              <h4 class="mb-3">Tell us more about this listing</h4>
+              <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input name="title" class="form-control modern" placeholder="e.g Newly Built 4 Bedroom Duplex in a Serene Neighbourhood" required>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Purpose</label>
+                <div class="purpose-group" role="radiogroup" aria-label="Listing purpose">
+                  <input type="radio" name="listing_type" id="purpose_rent" value="rent" class="purpose-input">
+                  <label for="purpose_rent" class="purpose-pill">For Rent</label>
+
+                  <input type="radio" name="listing_type" id="purpose_sale" value="sale" class="purpose-input">
+                  <label for="purpose_sale" class="purpose-pill">For Sale</label>
+
+                  <input type="radio" name="listing_type" id="purpose_short" value="shortlet" class="purpose-input">
+                  <label for="purpose_short" class="purpose-pill">Short let</label>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label">State</label>
+                  <select id="statePostInput" name="state" class="form-select modern">
+                    <option value="" selected>Choose state</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">LGA</label>
+                  <select id="lgaPostInput" name="lga" class="form-select modern">
+                    <option value="" selected>Choose LGA</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Neighborhood</label>
+                  <select id="areaPostInput" name="area" class="form-select modern">
+                    <option value="" selected>Choose area</option>
+                  </select>
+                </div>
+              </div>
+
+              <script>
+                (function(){
+                  // Location selector for post form
+                  const stateInput = document.getElementById('statePostInput');
+                  const lgaInput = document.getElementById('lgaPostInput');
+                  const areaInput = document.getElementById('areaPostInput');
+                  const form = document.getElementById('propertyPostForm');
+
+                  let locations = {}; // will be populated from static JSON
+
+                  function populateSelect(selectEl, items){
+                    if (!selectEl) return;
+                    const currentVal = selectEl.value;
+                    selectEl.innerHTML = '<option value="" selected>Choose ' + selectEl.name.toLowerCase() + '</option>';
+                    const unique = Array.from(new Set(items.filter(Boolean))).sort();
+                    unique.forEach(item => {
+                      const option = document.createElement('option');
+                      option.value = item;
+                      option.textContent = item;
+                      selectEl.appendChild(option);
+                    });
+                    // restore previous value if it still exists
+                    if (currentVal && unique.includes(currentVal)) {
+                      selectEl.value = currentVal;
+                    }
+                  }
+
+                  function fetchLocations(){
+                    fetch('/static/data/locations.json')
+                      .then(r => r.json())
+                      .then(data => {
+                        locations = data || {};
+                        populateSelect(stateInput, Object.keys(locations).sort());
+                        // if state prefilled, populate lgas
+                        if(stateInput.value) populateLgas();
+                        // if lga prefilled, populate areas
+                        if(lgaInput.value) populateAreas();
+                      }).catch(err => console.error('Could not load locations', err));
+                  }
+
+                  function populateLgas(){
+                    const s = stateInput.value && stateInput.value.trim();
+                    const lgaList = s && locations[s] ? Object.keys(locations[s]) : [];
+                    populateSelect(lgaInput, lgaList);
+                  }
+
+                  function populateAreas(){
+                    const s = stateInput.value && stateInput.value.trim();
+                    const l = lgaInput.value && lgaInput.value.trim();
+                    const areas = (s && l && locations[s] && locations[s][l]) ? locations[s][l] : [];
+                    populateSelect(areaInput, areas);
+                  }
+
+                  function lsGet(key){ try{const v = localStorage.getItem(key); return v ? JSON.parse(v) : []; }catch(e){return []} }
+                  function lsAdd(key, val){ if (!val) return; let arr = lsGet(key); val = val.trim(); if (!val) return; if (!arr.includes(val)) arr.unshift(val); if (arr.length>50) arr = arr.slice(0,50); localStorage.setItem(key, JSON.stringify(arr)); }
+
+                  function init(){
+                    // load locations.json and populate state list
+                    fetchLocations();
+
+                    // wire events
+                    stateInput.addEventListener('change', function(){
+                      populateLgas();
+                      areaInput.value = ''; // reset area when state changes
+                    });
+                    lgaInput.addEventListener('change', function(){
+                      populateAreas();
+                    });
+
+                    // restore previous values if present
+                    if (stateInput.value) populateLgas();
+                    if (lgaInput.value) populateAreas();
+                  }
+
+                  // Save the entered values when the form submits
+                  if (form){
+                    form.addEventListener('submit', function(e){
+                      const s = stateInput.value && stateInput.value.trim();
+                      const l = lgaInput.value && lgaInput.value.trim();
+                      const area = areaInput.value && areaInput.value.trim();
+
+                      if (s) lsAdd('states', s);
+                      if (l) lsAdd('lgas', l);
+                      if (area) lsAdd('areas', area);
+
+                      // allow submit to continue
+                    });
+                  }
+
+                  // initialize
+                  init();
+                })();
+              </script>
+
+              <div class="mt-3">
+                <label class="form-label">Street / Estate / Neighbourhood</label>
+                <input name="address" class="form-control modern" placeholder="Address, estate or neighbourhood">
+              </div>
+
+              <div class="row g-3 mt-3">
+                <div class="col-md-6">
+                  <label class="form-label">Property Type</label>
+                  <select id="propertyTypeSelect" class="form-select modern" name="property_type" required>
+                    <option value="" selected>Choose property type</option>
+                    <option value="residential">Residential</option>
+                    <option value="commercial">Commercial</option>
+                    <option value="land">Land</option>
+                    <option value="industrial">Industrial</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Sub type</label>
+                  <select id="propertySubtypeSelect" class="form-select modern" name="property_subtype" required>
+                    <option value="" selected>Choose sub type of property</option>
+                  </select>
+                </div>
+              </div>
+
+              <script>
+                (function(){
+                  // Property Type to Sub-type Mapping
+                  const propertyTypeMap = {
+                    'residential': [
+                      'Apartment',
+                      'Duplex',
+                      'Terraced House',
+                      'Detached House',
+                      'Bungalow',
+                      'Semi-Detached',
+                      'Cottage',
+                      'Townhouse',
+                      'Villa',
+                      'Studio',
+                      'Bedsitter'
+                    ],
+                    'commercial': [
+                      'Office Space',
+                      'Retail Shop',
+                      'Restaurant',
+                      'Bank',
+                      'Hotel',
+                      'Shopping Mall',
+                      'Cinema',
+                      'Gas Station',
+                      'Supermarket',
+                      'Clinic'
+                    ],
+                    'land': [
+                      'Residential Land',
+                      'Commercial Land',
+                      'Industrial Land',
+                      'Agricultural Land',
+                      'Mixed Use Land'
+                    ],
+                    'industrial': [
+                      'Warehouse',
+                      'Factory',
+                      'Manufacturing Plant',
+                      'Logistics Hub',
+                      'Data Center'
+                    ]
+                  };
+
+                  const propertyTypeSelect = document.getElementById('propertyTypeSelect');
+                  const propertySubtypeSelect = document.getElementById('propertySubtypeSelect');
+
+                  function populateSubtypes() {
+                    const selectedType = propertyTypeSelect.value;
+                    propertySubtypeSelect.innerHTML = '<option value="" selected>Choose sub type of property</option>';
+
+                    if (selectedType && propertyTypeMap[selectedType]) {
+                      propertyTypeMap[selectedType].forEach(subtype => {
+                        const option = document.createElement('option');
+                        option.value = subtype;
+                        option.textContent = subtype;
+                        propertySubtypeSelect.appendChild(option);
+                      });
+                    }
+
+                    // Reset subtype value when main type changes
+                    propertySubtypeSelect.value = '';
+                  }
+
+                  // Listen for property type changes
+                  propertyTypeSelect.addEventListener('change', populateSubtypes);
+
+                  // Initialize on page load if property_type is already set
+                  if (propertyTypeSelect.value) {
+                    populateSubtypes();
+                  }
+                })();
+              </script>
+
+              <div class="d-flex justify-content-end mt-4">
+                <button type="button" class="btn btn-primary btn-next" data-next="2">Next step</button>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-content d-none" id="step-2">
+              <h5 class="mb-3">Basic info</h5>
+
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Price</label>
+                  <input name="price" class="form-control modern" placeholder="e.g 300000">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Denomination</label>
+                  <select class="form-select modern" name="denomination">
+                    <option selected>Naira</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group form-check mt-3">
+                <label for="installmental_payment">Installment Payment</label>
+                <input type="checkbox" name="installmental_payment" id="installmental_payment" class="form-check-input">
+              </div>
+
+              <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                  <label class="form-label">Bedrooms</label>
+                  <select class="form-select modern" name="bedrooms">
+                    <option value="" selected>--select--</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10+</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Bathrooms</label>
+                  <select class="form-select modern" name="bathrooms">
+                    <option value="" selected>--select--</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10+</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Toilets</label>
+                  <select class="form-select modern" name="toilets">
+                    <option selected>--select--</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10+</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="form-label">Area Size</label>
+                <div class="input-group">
+                  <input name="area_size" class="form-control modern" placeholder="e.g. 1">
+                  <span class="input-group-text">SQM</span>
+                </div>
+                <div class="form-group form-check mt-2">
+                  <div class="form-check">
+                    <input type="radio" name="Furnished" id="furnishedYes" value="Yes" class="form-check-input">
+                    <label class="form-check-label" for="furnishedYes">Furnished</label>
+                  </div>
+                  <div class="form-check">
+                    <input type="radio" name="Serviced" id="servicedYes" value="Yes" class="form-check-input">
+                    <label class="form-check-label" for="servicedYes">Serviced</label>
+                  </div>
+                  <div class="form-check">
+                    <input type="radio" name="Newly Built" id="newlyBuiltYes" value="Yes" class="form-check-input">
+                    <label class="form-check-label" for="newlyBuiltYes">Newly Built</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control modern" rows="5" placeholder="Describe your property..."></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Property Features</label>
+                <div class="features-grid">
+                  <label class="feature-card"><input type="checkbox" name="features" value="Swimming Pool"><span class="feature-label">🏊 Swimming Pool</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Gym"><span class="feature-label">💪 Gym</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Boy's Quaters"><span class="feature-label">🏠 Boy's Quarters</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Free Parking"><span class="feature-label">🚗 Free Parking</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Free Coffee"><span class="feature-label">☕ Free Coffee</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Excision"><span class="feature-label">📋 Excision</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Church Nearby"><span class="feature-label">⛪ Church Nearby</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Child Care"><span class="feature-label">👶 Child Care</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Fast Internet"><span class="feature-label">📡 Fast Internet</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Big Compound"><span class="feature-label">🌳 Big Compound</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Constant Electricity"><span class="feature-label">⚡ Constant Power</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="C of O"><span class="feature-label">✅ C of O</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Elevator"><span class="feature-label">🛗 Elevator</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Gated Estate"><span class="feature-label">🚪 Gated Estate</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Good Road Network"><span class="feature-label">🛣️ Good Roads</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Hospital Nearby"><span class="feature-label">🏥 Hospital Nearby</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Market Nearby"><span class="feature-label">🛒 Market Nearby</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Mosque Nearby"><span class="feature-label">🕌 Mosque Nearby</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Street Lights"><span class="feature-label">💡 Street Lights</span></label>
+                  <label class="feature-card"><input type="checkbox" name="features" value="Governor's Consent"><span class="feature-label">📝 Governor's Consent</span></label>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between mt-4">
+                <button type="button" class="btn btn-outline-secondary btn-prev" data-prev="1">Back</button>
+                <button type="button" class="btn btn-primary btn-next" data-next="3">Next step</button>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-content d-none" id="step-3">
+              <h5 class="mb-3">Photos & Media</h5>
+
+              <div class="mb-3">
+                <label class="form-label">Images</label>
+                <div class="file-drop p-3" id="dropZone">
+                  <input name="images" type="file" class="form-control-file" accept="image/*" multiple id="propertyImagesInput">
+                  <div style="pointer-events: none;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 0.5rem; display: block;"></i>
+                    <p class="mb-1" style="font-weight: 600; color: var(--gray-700);">Drag & drop images here</p>
+                    <small class="text-muted d-block">or click to browse your device</small>
+                    <small class="text-muted d-block mt-1">Supported formats: JPG, PNG, GIF (Max 6 images)</small>
+                  </div>
+                </div>
+                <div class="file-count-badge hidden" id="fileCountBadge">0 images selected</div>
+                <div class="mt-3 image-previews d-flex gap-2 flex-wrap" id="imagePreviewContainer"></div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">YouTube Video</label>
+                <input name="youtube" class="form-control modern" placeholder="Link to your YouTube video">
+              </div>
+
+              
+                <button type="button" class="btn btn-outline-secondary btn-prev" data-prev="2">Back</button>
+                <button type="submit" class="btn btn-primary btn-submit" id ="submit_btn">Submit Listing</button>
+              
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+      <div class="card shadow-sm p-3 sidebar-card">
+        <h6 class="mb-3">Support & Enquiries</h6>
+        <p class="text-muted small">Please contact our support team and we are more than happy to help.</p>
+        <p class="small mb-1"><strong>Opening Hours</strong><br>Mondays - Fridays: 10am - 6pm</p>
+        <p class="small mb-1">customercare@celtineproperties.com<br>+234 909 997 7796</p>
+        <hr>
+        <a href="#" class="btn btn-cta w-100 mb-2">Request 3D Tours For Your Properties</a>
+        <a href="#" class="btn btn-outline-secondary w-100">Upload your documents</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    const steps = Array.from(document.querySelectorAll('.step'));
+    const contents = Array.from(document.querySelectorAll('.step-content'));
+    const progressBar = document.querySelector('.stepper .progress-line::after'); // placeholder - we will set via style
+    const progressLine = document.querySelector('.stepper .progress-line');
+
+    function updateProgress(n){
+      const total = steps.length;
+      const pct = total === 1 ? 100 : ((n - 1) / (total - 1)) * 100;
+      // set ::after width
+      if (progressLine) {
+        progressLine.style.setProperty('--progress', pct + '%');
+        progressLine.querySelector('::after');
+      }
+      // fallback: set transform on inner element
+      const after = progressLine.querySelector('span.progress-fill');
+      if (!after){
+        const span = document.createElement('span');
+        span.className = 'progress-fill';
+        span.style.display = 'block';
+        span.style.height = '100%';
+        span.style.width = pct + '%';
+        span.style.background = 'linear-gradient(90deg,var(--primary),#60a5fa)';
+        span.style.borderRadius = '6px';
+        span.style.transition = 'width .3s';
+        progressLine.appendChild(span);
+      } else {
+        after.style.width = pct + '%';
+      }
+    }
+
+    function showStep(n){
+      steps.forEach(s => s.classList.toggle('active', parseInt(s.dataset.step) <= parseInt(n)));
+      contents.forEach(c => c.classList.toggle('d-none', c.id !== 'step-' + n));
+      updateProgress(parseInt(n));
+    }
+
+    document.querySelectorAll('.btn-next').forEach(btn => {
+      btn.addEventListener('click', function(){
+        const next = this.dataset.next;
+        showStep(next);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+    })
+    document.querySelectorAll('.btn-prev').forEach(btn => {
+      btn.addEventListener('click', function(){
+        const prev = this.dataset.prev;
+        showStep(prev);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+    })
+
+    // Image upload and preview handling
+    const input = document.getElementById('propertyImagesInput');
+    const container = document.getElementById('imagePreviewContainer');
+    const dropZone = document.getElementById('dropZone');
+    const fileCountBadge = document.getElementById('fileCountBadge');
+    const maxImages = 6;
+    let selectedFiles = [];
+
+    function updateImagePreviews() {
+      container.innerHTML = '';
+      selectedFiles.slice(0, maxImages).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const previewWrapper = document.createElement('div');
+          previewWrapper.className = 'image-preview-item';
+          
+          const img = document.createElement('img');
+          img.src = ev.target.result;
+          img.className = 'preview-img rounded';
+          
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'image-remove-btn';
+          removeBtn.innerHTML = '×';
+          removeBtn.type = 'button';
+          removeBtn.onclick = (e) => {
+            e.preventDefault();
+            selectedFiles.splice(selectedFiles.indexOf(file), 1);
+            updateImagePreviews();
+            updateFileCount();
+          };
+          
+          previewWrapper.appendChild(img);
+          previewWrapper.appendChild(removeBtn);
+          container.appendChild(previewWrapper);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateFileCount() {
+      const count = selectedFiles.length;
+      if (count > 0) {
+        fileCountBadge.textContent = count + ' image' + (count !== 1 ? 's' : '') + ' selected';
+        fileCountBadge.classList.remove('hidden');
+      } else {
+        fileCountBadge.classList.add('hidden');
+      }
+    }
+
+    // File input change handler
+    if (input) {
+      input.addEventListener('change', function(e) {
+        // APPEND new files to existing ones (not replace)
+        const newFiles = Array.from(e.target.files);
+        selectedFiles = [...selectedFiles, ...newFiles].slice(0, maxImages);
+        updateImagePreviews();
+        updateFileCount();
+        // Reset the input so the same file can be selected again
+        input.value = '';
+      });
+    }
+
+    // Drag and drop handlers
+    if (dropZone) {
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+          dropZone.classList.add('dragover');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+          dropZone.classList.remove('dragover');
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const droppedFiles = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+        selectedFiles = [...selectedFiles, ...droppedFiles].slice(0, maxImages);
+        updateImagePreviews();
+        updateFileCount();
+      }, false);
+    }
+
+    // Handle form submission with selected files
+    const form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (selectedFiles.length === 0 && !form.querySelector('input[type="file"]').value) {
+          alert('Please select at least one image');
+          return;
+        }
+        
+        // Create a new FormData with all form fields
+        const formData = new FormData();
+        
+        // Get all form fields
+        const formElements = form.querySelectorAll('input, select, textarea');
+        formElements.forEach(el => {
+          if (el.type === 'radio' || el.type === 'checkbox') {
+            if (el.checked) {
+              formData.append(el.name, el.value);
+            }
+          } else if (el.name !== 'images') {
+            if (el.value || el.type === 'hidden') {
+              formData.append(el.name, el.value);
+            }
+          }
+        });
+        
+        // Add all selected files
+        selectedFiles.forEach(file => {
+          formData.append('images', file);
+        });
+        
+        // Show loading state
+        const submitBtn = form.querySelector('.btn-submit');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        
+        // Submit via fetch
+        fetch(form.action, {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => {
+          // Check if response is OK
+          if (!response.ok) {
+            throw new Error('Form submission failed with status ' + response.status);
+          }
+          // Return the final URL after any redirects
+          return response.url;
+        })
+        .then(finalUrl => {
+          // Redirect to dashboard properties
+          window.location.href = '/auth/dashboard_properties';
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+          alert('Error submitting form: ' + error.message + '. Please try again.');
+        });
+      });
+    }
+
+    // Feature card selection handling
+    document.querySelectorAll('.feature-card').forEach(card => {
+      const input = card.querySelector('input[type="checkbox"]');
+      if (!input) return;
+      // initialize selected state
+      if (input.checked) card.classList.add('selected');
+
+      input.addEventListener('change', function() {
+        card.classList.toggle('selected', input.checked);
+      });
+
+      card.addEventListener('click', function(e){
+        // avoid toggling twice when clicking the checkbox itself
+        if (e.target.tagName.toLowerCase() === 'input') return;
+        input.checked = !input.checked;
+        card.classList.toggle('selected', input.checked);
+      });
+    });
+
+    // initialize
+    showStep(1);
+  })
+</script>
+
+{% endblock content %}

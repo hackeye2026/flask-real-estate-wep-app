@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <style>
+        .breadcrumb-nav {
+            background: #f3f4f6;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .breadcrumb-nav nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .breadcrumb-nav a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .breadcrumb-nav a:hover {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        .breadcrumb-nav span {
+            color: #6b7280;
+        }
+
+        .breadcrumb-separator {
+            color: #d1d5db;
+            margin: 0 0.5rem;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 24px;
+            color: white;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .agent-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .agent-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .agent-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 12px;
+        }
+
+        .agent-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: capitalize;
+        }
+
+        .agent-title {
+            font-size: 14px;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+
+        .agent-contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+        }
+
+        .agent-contact-item:last-child {
+            border-bottom: none;
+        }
+
+        .agent-contact-item strong {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 80px;
+            font-weight: 600;
+        }
+
+        .agent-contact-item span {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .agent-icon {
+            font-size: 16px;
+        }
+
+        .agent-button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .agent-button:hover {
+            background: rgba(255, 255, 255, 0.35);
+            border-color: white;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .agent-contact-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .agent-contact-button {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .agent-contact-button:hover {
+            background: rgba(255, 255, 255, 0.35);
+            border-color: white;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Image Gallery Styles */
+        .image-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .main-image-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #f3f4f6;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-count {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .thumbnails-container {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .thumbnails-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .thumbnails-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .thumbnails-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .thumbnails-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .thumbnail {
+            flex-shrink: 0;
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .thumbnail:hover {
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transform: scale(1.05);
+        }
+
+        .thumbnail.active {
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .no-images {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #f3f4f6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            font-size: 1rem;
+        }
+    </style>
+    
+    <!-- Breadcrumb Navigation -->
+    <div class="breadcrumb-nav">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <a href="{{ url_for('auth.see_properties') }}">
+                    <i class="fas fa-home"></i> All Properties
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="{{ url_for('auth.agent_properties', user_id=agent.id) }}">
+                    {{ agent.surname }}'s Properties
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <span>{{ p.title }}</span>
+            </nav>
+        </div>
+    </div>
+
+    <section ref={fadeInRef} class='fade-in-section fade-in-down'>
+        <section class="container py-4">
+            <div class="row g-3 property-gallery">
+                <div class="col-lg-8" style="padding-top: 100px;">
+                    <div class="property-images-section">
+                        <!-- Main Image Container -->
+                        {% if p.images and p.images.strip() %}
+                            {% set image_list = p.images.split(',') %}
+                            <div class="main-image-container">
+                                <img id="mainImage" src="{{ url_for('static', filename='uploads/' + image_list[0].strip()) }}" alt="Property Image" class="main-image">
+                                {% if image_list|length > 1 %}
+                                <div class="image-count">1 of {{ image_list|length }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Thumbnails Container -->
+                            {% if image_list|length > 1 %}
+                            <div class="thumbnails-container" id="thumbnailsContainer">
+                                {% for image in image_list %}
+                                <div class="thumbnail {% if loop.first %}active{% endif %}" onclick="updateMainImage(this)" data-src="{{ url_for('static', filename='uploads/' + image.strip()) }}" data-index="{{ loop.index }}">
+                                    <img src="{{ url_for('static', filename='uploads/' + image.strip()) }}" alt="Thumbnail {{ loop.index }}">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="no-images">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-image" style="font-size: 2rem; margin-bottom: 0.5rem; display: block;"></i>
+                                    No images available
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-4 pt-5">
+                    <div class="agent-card">
+                        <div class="agent-card-content">
+                            <div class="agent-header">
+                                <img src="{{ url_for('static', filename='uploads/' + (agent.profile.profile_picture if agent and agent.profile and agent.profile.profile_picture else 'placeholder-profile.png')) }}" alt="Agent" class="agent-avatar">
+                                <div class="agent-name">{{ agent.surname }} {{ agent.othernames }}</div>
+                                <div class="agent-title">PROPERTY AGENT</div>
+                            </div>
+                            <div class="agent-contact-item">
+                                <strong><span class="agent-icon">📞</span> Phone:</strong>
+                                <span>{{ agent.profile.phone if agent and agent.profile and agent.profile.phone else '—' }}</span>
+                            </div>
+                            <div class="agent-contact-item">
+                                <strong><span class="agent-icon">📧</span> Email:</strong>
+                                <span>{{ agent.email }}</span>
+                            </div>
+                            <a href="mailto:{{ agent.email }}" class="agent-button"><i class="fas fa-envelope"></i> Email</a>
+                            <a href="{{ url_for('auth.agent_properties', user_id=agent.id) }}" class="agent-button"><i class="fas fa-building"></i> View All Properties</a>
+                            {% if agent and agent.profile and agent.profile.phone %}
+                            <div class="agent-contact-buttons">
+                                <a href="tel:{{ agent.profile.phone }}" class="agent-contact-button">
+                                    <i class="fas fa-phone"></i> Call
+                                </a>
+                                <a href="https://wa.me/{{ agent.profile.phone.replace(' ', '').replace('-', '').replace('(', '').replace(')', '') }}?text=Hello%20I%20would%20like%20to%20inquire%20about%20this%20property" target="_blank" class="agent-contact-button">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="container py-4">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                <div class="feature-box mb-4">
+                    <h2>{{ p.title }}</h2>
+                    <p class="text-muted">{{ p.address }}</p>
+                    <div class="price-tag mb-3">${{ p.price }}</div>
+
+                    <div class="d-flex gap-4 mb-4">
+                    <span>🛏 {{ p.bedrooms }} Beds</span>
+                    <span>🛁 {{ p.bathrooms }} Bathrooms</span>
+                    <span>🚽 {{ p.toilets }} Toilets</span>
+                    </div>
+
+                    <p>
+                    {{ p.title }} located at {{ p.address }}. This property offers modern finishing, spacious living areas, and good security.
+                    </p>
+                    <p>
+                        {{ p.description | replace('\n', '<br>') | safe }}
+                    </p>
+                </div>
+
+                <div class="feature-box">
+                    <h5>Property Features</h5>
+                    {% if p.features and p.features|length > 0 %}
+                    <ul class="row list-unstyled mt-3">
+                        {% for f in p.features %}
+                        <li class="col-md-6">✔ {{ f.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No features listed.</p>
+                    {% endif %}
+                </div>
+                <div class="feature-box mt-4">
+                    <h5>Property Summary</h5>
+                    <ul class="list-unstyled mt-3">
+                    <li><strong>Type:</strong> {{ p.property_type }}</li>
+                    {% if p.property_subtype %}
+                    <li><strong>Sub Type:</strong> {{ p.property_subtype }}</li>
+                    {% endif %}
+                    <li><strong>Price Range:</strong> ₦{{ p.price and ('%.0f'|format(p.price)) or '—' }}</li>
+                    <li><strong>Local Government:</strong> {{ p.lga }}</li>
+                    <li><strong>Area:</strong> {{ p.area }}</li>
+                    </ul>
+                </div>
+                </div>
+
+                
+                <div class="col-lg-4">
+                <div class="feature-box mb-4">
+                    <h5>Contact Agent</h5>
+                    <form class="mt-3">
+                    <input type="text" class="form-control mb-3" placeholder="Your Name" />
+                    <input type="email" class="form-control mb-3" placeholder="Your Email" />
+                    <input type="tel" class="form-control mb-3" placeholder="Phone Number" />
+                    <textarea class="form-control mb-3" rows="3" placeholder="Message"></textarea>
+                    <button class="btn btn-success w-100">Send Inquiry</button>
+                    </form>
+                </div>
+                </div>
+
+            </div>
+        </section>
+    </section>
+
+    <script>
+        function updateMainImage(thumbnailElement) {
+            // Get the main image and thumbnails
+            const mainImage = document.getElementById('mainImage');
+            const imageCount = document.querySelector('.image-count');
+            const thumbnails = document.querySelectorAll('.thumbnail');
+
+            // Update main image source
+            const newSrc = thumbnailElement.getAttribute('data-src');
+            const imageIndex = thumbnailElement.getAttribute('data-index');
+            mainImage.src = newSrc;
+
+            // Update active state
+            thumbnails.forEach(thumb => thumb.classList.remove('active'));
+            thumbnailElement.classList.add('active');
+
+            // Update image count
+            if (imageCount) {
+                imageCount.textContent = imageIndex + ' of ' + thumbnails.length;
+            }
+        }
+    </script>
+{% endblock content %}

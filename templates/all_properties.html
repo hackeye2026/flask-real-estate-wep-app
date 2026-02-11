@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<link rel="stylesheet" href="{{url_for('static', filename='css/index.css')}}">
+
+<style>
+  .breadcrumb-nav {
+    background: #f3f4f6;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .breadcrumb-nav nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .breadcrumb-nav a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .breadcrumb-nav a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+  }
+
+  .breadcrumb-nav span {
+    color: #6b7280;
+  }
+
+  .breadcrumb-separator {
+    color: #d1d5db;
+    margin: 0 0.5rem;
+  }
+
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 0;
+    margin-bottom: 3rem;
+    border-radius: 0 0 16px 16px;
+  }
+
+  .page-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-header p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 3px solid #e5e7eb;
+  }
+
+  .section-header .badge-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+  }
+
+  .section-header.rent .badge-icon {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  .section-header.sale .badge-icon {
+    background: #dbeafe;
+    color: #0369a1;
+  }
+
+  .section-header.lease .badge-icon {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .section-header .count {
+    margin-left: auto;
+    background: #f3f4f6;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-weight: 600;
+    color: #6b7280;
+  }
+
+  .empty-section {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: #f9fafb;
+    border-radius: 12px;
+    margin-bottom: 3rem;
+  }
+
+  .empty-section-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-section h3 {
+    color: #374151;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-section p {
+    color: #6b7280;
+  }
+
+  .section-container {
+    margin-bottom: 4rem;
+  }
+
+  .prop-card {
+    height: 100%;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+  }
+
+  .prop-card:hover {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-4px);
+  }
+
+  .search-bar-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .search-input {
+    position: relative;
+  }
+
+  .search-input input {
+    padding-left: 2.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .search-input i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+  }
+
+  .search-result-info {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+</style>
+
+<!-- Breadcrumb Navigation -->
+<div class="breadcrumb-nav">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <span>
+        <i class="fas fa-home"></i> All Properties
+      </span>
+    </nav>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="container">
+    <h1>Explore All Properties</h1>
+    <p>Browse from thousands of properties available across the city</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Search Bar -->
+  <div class="search-bar-section">
+    <div class="search-input">
+      <i class="fas fa-search"></i>
+      <input type="text" id="propertiesSearchInput" class="form-control form-control-lg" placeholder="Search properties by keyword, location, or address...">
+    </div>
+    <div class="search-result-info">
+      <span id="searchResultsCount"></span>
+    </div>
+  </div>
+
+  <!-- FOR RENT SECTION -->
+  <div class="section-container">
+    <div class="section-header rent">
+      <div class="badge-icon">🏠</div>
+      <h2>For Rent</h2>
+      <div class="count">{{ rent_properties|length }} properties</div>
+    </div>
+
+    {% if rent_properties %}
+      {% set properties = rent_properties %}
+      {% include 'includes/property_cards.html' %}
+    {% else %}
+      <div class="empty-section">
+        <div class="empty-section-icon">🏠</div>
+        <h3>No Properties for Rent</h3>
+        <p>Check back soon for new rental listings</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- FOR SALE SECTION -->
+  <div class="section-container">
+    <div class="section-header sale">
+      <div class="badge-icon">🏡</div>
+      <h2>For Sale</h2>
+      <div class="count">{{ sale_properties|length }} properties</div>
+    </div>
+
+    {% if sale_properties %}
+      {% set properties = sale_properties %}
+      {% include 'includes/property_cards.html' %}
+    {% else %}
+      <div class="empty-section">
+        <div class="empty-section-icon">🏡</div>
+        <h3>No Properties for Sale</h3>
+        <p>Check back soon for new sales listings</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- FOR LEASE / SHORT LET SECTION -->
+  <div class="section-container">
+    <div class="section-header lease">
+      <div class="badge-icon">🔑</div>
+      <h2>For Lease / Short Let</h2>
+      <div class="count">{{ lease_properties|length }} properties</div>
+    </div>
+
+    {% if lease_properties %}
+      {% set properties = lease_properties %}
+      {% include 'includes/property_cards.html' %}
+    {% else %}
+      <div class="empty-section">
+        <div class="empty-section-icon">🔑</div>
+        <h3>No Properties for Lease</h3>
+        <p>Check back soon for new lease listings</p>
+      </div>
+    {% endif %}
+  </div>
+  </div>
+</div>
+
+<!-- Properties Others Viewed Section -->
+<section class="py-5" style="background: #f9fafb;">
+  <div class="container">
+    <div class="row mb-4 align-items-center justify-content-between">
+      <div class="col">
+        <h2 class="fw-bold mb-2" style="font-size: 2rem;">Popular Properties</h2>
+        <p class="text-muted">Most viewed properties this week</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for p in all_properties[:3] %}
+      <div class="col-lg-4 col-md-6">
+        <div style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; height: 100%;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 12px 32px rgba(0,0,0,0.12)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.08)';">
+          {% if p.images and p.images.strip() %}
+            {% set image_list = p.images.split(',') %}
+            <div style="position: relative; height: 200px; overflow: hidden; background: #f3f4f6;">
+              <img src="{{ url_for('static', filename='uploads/' + image_list[0].strip()) }}" alt="{{ p.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+              <div style="position: absolute; top: 12px; right: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                <i class="fas fa-eye"></i> Popular
+              </div>
+            </div>
+          {% else %}
+            <div style="width: 100%; height: 200px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
+              <i class="fas fa-image" style="font-size: 2rem;"></i>
+            </div>
+          {% endif %}
+          <div style="padding: 1.5rem;">
+            <h6 class="fw-bold mb-2" style="color: #111827;">{{ p.title[:35] }}...</h6>
+            <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 1rem;">
+              <i class="fas fa-map-marker-alt" style="color: #667eea;"></i> {{ p.lga }}
+            </p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <div style="font-weight: 700; font-size: 1.2rem; color: #667eea;">₦{{ "{:,.0f}".format(p.price) }}</div>
+              <span style="background: #e0f2fe; color: #0369a1; padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize;">{{ p.listing_type }}</span>
+            </div>
+            <div style="display: flex; gap: 0.75rem; font-size: 0.9rem; color: #6b7280; margin-bottom: 1.5rem;">
+              <span><i class="fas fa-bed"></i> {{ p.bedrooms }} Beds</span>
+              <span><i class="fas fa-bath"></i> {{ p.bathrooms }} Baths</span>
+            </div>
+            <a href="{{ url_for('auth.properties_details', property_id=p.id) }}" class="btn btn-sm btn-accent w-100">View Details</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Trending Locations Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold mb-2" style="font-size: 2rem;">Trending Locations</h2>
+      <p class="text-muted">Most searched areas</p>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-3 col-md-6">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px rgba(102,126,234,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏙️</div>
+          <h5 class="fw-bold mb-2">Lekki</h5>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">{{ all_properties|selectattr('lga', 'equalto', 'Lekki')|list|length }} Properties</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px rgba(245,87,108,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌃</div>
+          <h5 class="fw-bold mb-2">VI</h5>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">{{ all_properties|selectattr('lga', 'equalto', 'VI')|list|length }} Properties</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px rgba(79,172,254,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏘️</div>
+          <h5 class="fw-bold mb-2">Ikoyi</h5>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">{{ all_properties|selectattr('lga', 'equalto', 'Ikoyi')|list|length }} Properties</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 2rem; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 12px 24px rgba(67,233,123,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌆</div>
+          <h5 class="fw-bold mb-2">Ikeja</h5>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">{{ all_properties|selectattr('lga', 'equalto', 'Ikeja')|list|length }} Properties</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Property Type Stats Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold mb-2" style="font-size: 2rem;">Property Overview</h2>
+      <p style="opacity: 0.95;">Browse our extensive collection</p>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-lg-3 col-md-6">
+        <div>
+          <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">{{ all_properties|selectattr('listing_type', 'equalto', 'rent')|list|length }}</div>
+          <p style="font-size: 1.1rem; margin: 0; opacity: 0.95;">For Rent</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div>
+          <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">{{ all_properties|selectattr('listing_type', 'equalto', 'sale')|list|length }}</div>
+          <p style="font-size: 1.1rem; margin: 0; opacity: 0.95;">For Sale</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div>
+          <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">{{ all_properties|selectattr('listing_type', 'equalto', 'lease')|list|length }}</div>
+          <p style="font-size: 1.1rem; margin: 0; opacity: 0.95;">For Lease</p>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div>
+          <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">{{ all_properties|length }}</div>
+          <p style="font-size: 1.1rem; margin: 0; opacity: 0.95;">Total Properties</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5">
+  <div class="container">
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 3rem; border-radius: 16px; text-align: center;">
+      <h2 class="fw-bold mb-3" style="font-size: 2rem;">Have a Property to Sell?</h2>
+      <p style="font-size: 1.1rem; margin-bottom: 2rem; opacity: 0.95;">Join thousands of property owners who trust Celtine Properties. Post your property and reach thousands of buyers.</p>
+      <a href="{{ url_for('auth.property_post') }}" class="btn btn-light btn-lg fw-bold">
+        <i class="fas fa-plus-circle"></i> Post Property Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+<script>
+  // Handle delete button confirmation
+  document.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const title = this.closest('form').dataset.title;
+      if (confirm(`Are you sure you want to delete "${title}"?`)) {
+        this.closest('form').submit();
+      }
+    });
+  });
+
+  // Search functionality for properties
+  const searchInput = document.getElementById('propertiesSearchInput');
+  const propertyCards = document.querySelectorAll('[data-property-id]');
+  const sectionContainers = document.querySelectorAll('.section-container');
+  const resultsCountElement = document.getElementById('searchResultsCount');
+
+  searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    if (searchTerm === '') {
+      // Show all properties and sections
+      propertyCards.forEach(card => card.style.display = '');
+      sectionContainers.forEach(container => container.style.display = '');
+      resultsCountElement.textContent = '';
+      return;
+    }
+
+    // Filter properties by search term
+    propertyCards.forEach(card => {
+      const title = card.getAttribute('data-property-title').toLowerCase();
+      const address = card.getAttribute('data-property-address').toLowerCase();
+      const description = card.getAttribute('data-property-description').toLowerCase();
+      const lga = card.getAttribute('data-property-lga').toLowerCase();
+      const area = card.getAttribute('data-property-area').toLowerCase();
+
+      const matches = title.includes(searchTerm) || 
+                     address.includes(searchTerm) || 
+                     description.includes(searchTerm) ||
+                     lga.includes(searchTerm) ||
+                     area.includes(searchTerm);
+
+      if (matches) {
+        card.style.display = '';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    // Hide sections with no visible properties
+    sectionContainers.forEach(container => {
+      const visibleCards = container.querySelectorAll('[data-property-id]:not([style*="display: none"])');
+      container.style.display = visibleCards.length > 0 ? '' : 'none';
+    });
+
+    // Update results count
+    resultsCountElement.textContent = `Found ${visibleCount} matching ${visibleCount === 1 ? 'property' : 'properties'}`;
+  });
+</script>
+{% endblock content %}

@@ -1,0 +1,299 @@
+{% extends "base_admin.html" %}
+
+{% block content %}
+  <style>
+    .profile-container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px 0;
+    }
+
+    .profile-card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 30px;
+      text-align: center;
+      color: white;
+    }
+
+    .profile-header h2 {
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .profile-pic-wrapper {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 20px auto;
+    }
+
+    .profile-pic {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .upload-overlay {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 3px solid white;
+      transition: all 0.3s ease;
+    }
+
+    .upload-overlay:hover {
+      background: #764ba2;
+      transform: scale(1.1);
+    }
+
+    .upload-overlay i {
+      color: white;
+      font-size: 20px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .form-section {
+      padding: 30px;
+      background: white;
+    }
+
+    .form-section h5 {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .row-cols-custom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 576px) {
+      .row-cols-custom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-update {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 12px 30px;
+      font-weight: 600;
+      border-radius: 8px;
+      color: white;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .btn-update:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+
+    .success-message {
+      display: none;
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #c3e6cb;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 30px 0;
+    }
+
+    .info-text {
+      color: #999;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+  </style>
+<div id="profile-section" class="profile-container">
+  <div class="profile-card">
+    <!-- Profile Header with Picture -->
+    <div class="profile-header">
+      <h2><i class="fas fa-user-circle"></i> Update Profile</h2>
+      <div class="profile-pic-wrapper">
+        <img src="https://via.placeholder.com/150?text=Profile" alt="Profile Picture" id="profilePic" class="profile-pic">
+        <a href="#" class="upload-overlay" id="uploadBtn">
+          <i class="fas fa-camera"></i>
+        </a>
+      </div>
+      <input type="file" id="fileInput" accept="image/*">
+      <label for="fileInput" class="upload-hint">
+        <i class="fa fa-camera"></i>
+        <small>Click camera icon to upload photo</small>
+      </label>
+    </div>
+
+    <!-- Form Section -->
+    <div class="form-section">
+      <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i> Profile updated successfully!
+      </div>
+
+      <form id="profileForm">
+        <!-- Personal Information Section -->
+        <h5><i class="fas fa-user"></i> Personal Information</h5>
+        
+        <div class="row-cols-custom">
+          <div class="form-group">
+            <label for="firstName" class="form-label">Surname</label>
+            <input type="text" class="form-control" id="firstName" name ="first_name" value ="{{session.get('user_surname')}}" required>
+          </div>
+          <div class="form-group">
+            <label for="lastName" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="lastName" placeholder="Doe" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" class="form-control" id="email" placeholder="john.doe@example.com" required>
+          <small class="info-text">We'll never share your email with anyone else.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="phone" class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" placeholder="+1 (555) 123-4567">
+        </div>
+
+        <!-- Date of Birth Section -->
+        <div class="section-divider"></div>
+        <h5><i class="fas fa-calendar"></i> Date of Birth</h5>
+
+        <div class="row-cols-custom">
+          <div class="form-group">
+            <label for="dob" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control" id="dob">
+          </div>
+          <div class="form-group">
+            <label for="age" class="form-label">Age</label>
+            <input type="number" class="form-control" id="age" placeholder="Auto-calculated" disabled>
+          </div>
+        </div>
+
+        <!-- Additional Information Section -->
+        <div class="section-divider"></div>
+        <h5><i class="fas fa-info-circle"></i> Additional Information</h5>
+
+        <div class="form-group">
+          <label for="gender" class="form-label">Gender</label>
+          <select class="form-select" id="gender">
+            <option value="">Select Gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+            <option value="prefer-not">Prefer not to say</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="country" class="form-label">Country</label>
+          <input type="text" class="form-control" id="country" placeholder="United States">
+        </div>
+
+        <div class="row-cols-custom">
+          <div class="form-group">
+            <label for="city" class="form-label">City</label>
+            <input type="text" class="form-control" id="city" placeholder="New York">
+          </div>
+          <div class="form-group">
+            <label for="zipcode" class="form-label">Zip Code</label>
+            <input type="text" class="form-control" id="zipcode" placeholder="10001">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bio" class="form-label">Bio</label>
+          <textarea class="form-control" id="bio" rows="4" placeholder="Write something about yourself..."></textarea>
+          <small class="info-text" id="charCount">0 / 500 characters</small>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="section-divider"></div>
+        <button type="submit" class="btn-update">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Profile section — CSS only, no JS -->
+<script>
+const uploadBtn = document.getElementById("uploadBtn");
+const fileInput = document.getElementById("fileInput");
+const profilePic = document.getElementById("profilePic");
+
+// Open file picker when camera icon is clicked
+uploadBtn.addEventListener("click", function (e) {
+  e.preventDefault();
+  fileInput.click();
+});
+
+// Preview uploaded image
+fileInput.addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    profilePic.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock content %}

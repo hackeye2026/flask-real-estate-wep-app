@@ -1,0 +1,159 @@
+<!-- Contact modal include: modernized UI and accessible interactions -->
+<style>
+/* Modern contact modal */
+.contact-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1600; display: none; }
+.contact-modal { position: fixed; z-index: 1601; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 420px; max-width: calc(100% - 32px); display: none; font-size: .95rem; }
+.contact-modal .contact-card { background: #fff; border-radius: 12px; box-shadow: 0 22px 60px rgba(2,6,23,0.18); overflow: hidden; }
+.contact-modal .contact-head { padding: 14px 16px; display:flex; align-items:center; gap:12px; }
+.contact-modal .contact-avatar { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background: linear-gradient(90deg,#2563eb,#06b6d4); box-shadow:0 8px 26px rgba(37,99,235,0.12); }
+.contact-modal .contact-title { font-weight:700; }
+.contact-modal .contact-sub { color:#6b7280; font-size:.85rem; }
+.contact-modal .contact-body { padding: 12px 16px 16px; }
+.contact-modal .contact-row { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.contact-modal .contact-phone { font-weight:600; color:#111827; }
+.contact-modal .contact-email { color:#374151; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.contact-modal .contact-actions { display:flex; gap:8px; margin-top:12px; }
+.btn-accent { background: linear-gradient(90deg,#2563eb,#06b6d4); color:#fff; border: none; }
+.btn-success { background: #25D366; color:#fff; border: none; }
+.btn-copy { border-radius:8px; padding:.38rem .6rem; }
+.btn-disabled { opacity:.55; pointer-events:none; }
+.contact-note { font-size:.82rem; color:#6b7280; margin-top:8px; }
+
+@media (max-width:480px){ .contact-modal { width: 94%; } .contact-email { max-width: 150px; } }
+</style>
+
+<div id="contactBackdrop" class="contact-modal-backdrop" hidden></div>
+<div id="contactModal" class="contact-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="contactAgentName">
+  <div class="contact-card">
+    <header class="contact-head">
+      <div class="contact-avatar" aria-hidden="true"><i class="fa-solid fa-user fa-lg"></i></div>
+      <div class="flex-grow-1">
+        <div id="contactAgentName" class="contact-title">Contact Agent</div>
+        <div id="contactAgentRole" class="contact-sub">Reach out to the listing agent</div>
+      </div>
+      <button type="button" class="btn-close" aria-label="Close" id="contactClose"></button>
+    </header>
+
+    <div class="contact-body">
+      <div class="contact-row">
+        <div>
+          <div class="text-muted small">Phone</div>
+          <div id="contactPhoneDisplay" class="contact-phone">Loading...</div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <button id="copyPhoneBtn" class="btn btn-outline-secondary btn-copy" title="Copy phone"><i class="fa-regular fa-copy"></i></button>
+        </div>
+      </div>
+
+      <div class="contact-row mt-3">
+        <div>
+          <div class="text-muted small">Email</div>
+          <div id="contactEmailDisplay" class="contact-email">-</div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <button id="copyEmailBtn" class="btn btn-outline-secondary btn-copy" title="Copy email"><i class="fa-regular fa-copy"></i></button>
+        </div>
+      </div>
+
+      <div class="contact-actions">
+        <a id="contactCall" class="btn btn-accent btn-sm d-flex align-items-center justify-content-center flex-grow-1" href="#" role="button"><i class="fa-solid fa-phone me-2"></i>Call</a>
+        <a id="contactWa" class="btn btn-success btn-sm d-flex align-items-center justify-content-center" href="#" role="button"><i class="fa-brands fa-whatsapp me-2"></i>WhatsApp</a>
+        <a id="contactEmail" class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center" href="#" role="button"><i class="fa-regular fa-envelope me-2"></i>Email</a>
+      </div>
+
+      <div id="contactNotice" class="contact-note" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function cleanNumber(n){ if(!n) return ''; return n.replace(/[^+0-9]/g,''); }
+  function waNumber(n){ if(!n) return ''; return n.replace(/[^0-9]/g,''); }
+  function copyText(text){ return navigator.clipboard ? navigator.clipboard.writeText(text) : (function(){
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); return Promise.resolve(); })(); }
+
+  const modal = document.getElementById('contactModal');
+  const backdrop = document.getElementById('contactBackdrop');
+  const close = document.getElementById('contactClose');
+  const phoneDisplay = document.getElementById('contactPhoneDisplay');
+  const emailDisplay = document.getElementById('contactEmailDisplay');
+  const agentNameEl = document.getElementById('contactAgentName');
+  const agentRoleEl = document.getElementById('contactAgentRole');
+
+  const callLink = document.getElementById('contactCall');
+  const waLink = document.getElementById('contactWa');
+  const emailLink = document.getElementById('contactEmail');
+
+  const copyPhoneBtn = document.getElementById('copyPhoneBtn');
+  const copyEmailBtn = document.getElementById('copyEmailBtn');
+  const notice = document.getElementById('contactNotice');
+
+  let lastActive = null;
+  let delegated = false;
+
+  function show(phone, agentName, fallbackEmail){
+    lastActive = document.activeElement;
+    const clean = cleanNumber(phone || '');
+    const email = fallbackEmail || '';
+
+    agentNameEl.textContent = agentName || 'Agent';
+    agentRoleEl.textContent = 'Reach out to the listing agent';
+
+    phoneDisplay.textContent = clean || 'No phone available';
+    emailDisplay.textContent = email || '-';
+
+    if (clean){
+      callLink.href = 'tel:' + clean; callLink.classList.remove('btn-disabled');
+      waLink.href = 'https://wa.me/' + waNumber(clean); waLink.classList.remove('btn-disabled');
+    } else {
+      callLink.href = '#'; callLink.classList.add('btn-disabled');
+      waLink.href = '#'; waLink.classList.add('btn-disabled');
+    }
+
+    if (email){
+      emailLink.href = 'mailto:' + email; emailLink.classList.remove('btn-disabled');
+    } else {
+      emailLink.href = '#'; emailLink.classList.add('btn-disabled');
+    }
+
+    backdrop.hidden = false; modal.setAttribute('aria-hidden','false');
+    modal.style.display = 'block'; backdrop.style.display = 'block';
+    setTimeout(()=> close.focus(), 90);
+  }
+
+  function hide(){
+    modal.style.display = 'none'; backdrop.style.display = 'none'; modal.setAttribute('aria-hidden','true'); backdrop.hidden = true;
+    notice.textContent = '';
+    if (lastActive && lastActive.focus) lastActive.focus();
+  }
+
+  function initContactModal(){
+    if (delegated) return;
+    delegated = true;
+    document.addEventListener('click', function(e){
+      const btn = e.target.closest('.btn-contact');
+      if(!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      const phone = btn.dataset.phone || '';
+      const agent = btn.dataset.agent || '';
+      const email = btn.dataset.email || '';
+      show(phone, agent, email);
+    });
+
+    close.addEventListener('click', hide);
+    backdrop.addEventListener('click', hide);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hide(); });
+
+    copyPhoneBtn.addEventListener('click', function(){ const t = phoneDisplay.textContent || ''; if (!t || t === 'No phone available') return; copyText(t).then(()=>{ notice.textContent = 'Phone copied to clipboard'; setTimeout(()=> notice.textContent = '', 2200); }); });
+    copyEmailBtn.addEventListener('click', function(){ const t = emailDisplay.textContent || ''; if (!t || t === '-') return; copyText(t).then(()=>{ notice.textContent = 'Email copied to clipboard'; setTimeout(()=> notice.textContent = '', 2200); }); });
+
+    [callLink, waLink, emailLink].forEach(el => el && el.addEventListener('keydown', function(e){ if (e.key === 'Enter') { this.click(); } }));
+  }
+
+  // init on load
+  document.addEventListener('DOMContentLoaded', initContactModal);
+  // expose
+  window.__initContactModal = initContactModal;
+})();
+</script> 

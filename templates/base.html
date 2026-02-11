@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/bootstrap.min.css')}}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <!-- Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>Celtine Properties</title>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-modern shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="{{url_for('home')}}">
+      <span class="brand-logo me-2"><i class="fas fa-home"></i></span>
+      <span class="fw-bold">Celtine <span class="text-primary">Properties</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('home') }}"><i class="fas fa-house me-2"></i>Home</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="{{url_for('auth.about')}}"><i class="fas fa-info-circle me-2"></i>About</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#"><i class="fas fa-phone me-2"></i>Contact</a>
+        </li>
+
+        {% if session.get('user_id') %}
+        <li class="nav-item">
+          <a class="btn btn-primary btn" href="/auth/dashboard_home"> <i class ="fas fa-tachometer-alt"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="btn-signout" href="{{url_for('auth.sign_out')}}">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="d-none d-sm-inline">Sign out</span>
+          </a>
+        </li>
+        {% else %}
+        <li class="nav-item ms-lg-3">
+          <a class="btn btn-outline-primary rounded-pill px-3 py-1 me-2" href="/auth/sign_in">Sign In</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="btn btn-primary rounded-pill px-4 py-1" href="/auth/sign_up">Sign Up</a>
+        </li>
+
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+{% block content %}
+
+{% endblock content %}
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+{% include 'includes/contact_modal.html' %}
+{% include 'includes/delete_confirm.html' %}
+<script>
+  // add subtle shadow on scroll
+  (function () {
+    var nav = document.querySelector('.navbar-modern');
+    if (!nav) return;
+    function onScroll() {
+      if (window.scrollY > 20) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+    }
+    window.addEventListener('scroll', onScroll);
+    onScroll();
+  })();
+
+  /* Navbar toggle: rely on Bootstrap events to sync icon (fixes iOS/touch issues) */
+  (function () {
+    var toggler = document.querySelector('.navbar-toggler');
+    if (!toggler) return;
+    var targetSelector = toggler.getAttribute('data-bs-target') || toggler.getAttribute('data-target');
+    var target = targetSelector ? document.querySelector(targetSelector) : null;
+
+    function updateIcon(open) {
+      var icon = toggler.querySelector('.navbar-toggler-icon i');
+      if (!icon) return;
+      icon.classList.toggle('fa-bars', !open);
+      icon.classList.toggle('fa-xmark', open);
+      toggler.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    var bsCollapse = null;
+    if (target && window.bootstrap && window.bootstrap.Collapse) {
+      bsCollapse = bootstrap.Collapse.getOrCreateInstance(target, { toggle: false });
+    }
+
+    // Update icon when collapse opens/closes (Bootstrap events)
+    if (target) {
+      target.addEventListener('shown.bs.collapse', function () { updateIcon(true); });
+      target.addEventListener('hidden.bs.collapse', function () { updateIcon(false); });
+    }
+
+    // Ensure initial state
+    var isOpen = target && (target.classList.contains('show') || toggler.getAttribute('aria-expanded') === 'true');
+    updateIcon(Boolean(isOpen));
+
+    // Close menu when link clicked
+    document.querySelectorAll('.navbar-nav .nav-link, .navbar-nav .btn, .navbar-nav .btn-signout').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (bsCollapse) bsCollapse.hide();
+        else if (target && target.classList.contains('show')) {
+          target.classList.remove('show');
+          updateIcon(false);
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

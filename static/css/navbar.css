@@ -1,0 +1,152 @@
+/* Modern navbar styles for templates/base.html */
+
+/* body padding so fixed navbar doesn't cover content */
+
+
+.navbar-modern {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  /* background: linear-gradient(180deg, rgba(0, 0, 0, 0.338), rgba(0, 0, 0, 0.475)); */
+  background: linear-gradient(
+        rgba(15, 23, 42, 0.9),
+        rgba(15, 23, 42, 0.9)
+    ),
+    url("https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=1600")
+    center/cover no-repeat;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  transition: box-shadow .2s ease, transform .15s ease;
+  /* padding: .9rem 0; */
+}
+
+.navbar-modern .navbar-brand {
+  font-size: 1.05rem;
+  letter-spacing: .3px;
+  color: #fff;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  color: #fff;
+  border-radius: 50%;
+  font-size: .95rem;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+.navbar-modern .nav-link {
+  color: white;
+  transition: color .18s ease, transform .12s ease, background-color .12s ease;
+  padding: .45rem .6rem;
+  border-radius: .35rem;
+}
+
+.navbar-modern .nav-link:hover {
+  color: #0f172a;
+  background: rgba(15,23,42,0.03);
+  transform: translateY(-2px);
+}
+
+.navbar-modern .nav-link.active,
+.navbar-modern .nav-link:focus {
+  color: #0ea5a1;
+  font-weight: 600;
+}
+
+.navbar-modern .btn {
+  box-shadow: 0 8px 20px rgba(16,24,40,0.06);
+}
+
+.navbar-modern .btn-primary {
+  background: linear-gradient(90deg, #2563eb, #06b6d4);
+  border: none;
+}
+
+.navbar-modern .btn-outline-primary {
+  border-color: rgba(2,6,23,0.06);
+  color: #2563eb;
+  background: transparent;
+}
+
+.navbar-toggler {
+  border: none;
+}
+
+.navbar-toggler-icon i {
+  font-size: 1.15rem;
+  color: white;
+}
+
+/* spacing for flex gap on larger screens */
+@media (min-width: 992px) {
+  .navbar-nav {
+    gap: .65rem;
+    display: flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 991px) {
+  .navbar-modern { padding: .7rem 0; }
+  .brand-logo { width:36px; height:36px; font-size:.85rem; }
+  .navbar-modern .nav-link { padding: .45rem .5rem; }
+}
+
+/* subtle shadow when scrolled */
+.navbar-modern.scrolled {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+
+
+      .btn-signout {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white !important;
+        border: none;
+        padding: 0.625rem 1.25rem !important;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.3px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none !important;
+      }
+
+      .btn-signout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        color: white !important;
+      }
+
+      .btn-signout:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+      }
+
+      .btn-signout i {
+        font-size: 1rem;
+      }
+
+      @media (max-width: 576px) {
+        .btn-signout {
+          padding: 0.5rem 0.75rem !important;
+          font-size: 0.85rem;
+        }
+        
+        .btn-signout i {
+          font-size: 0.9rem;
+        }
+      }

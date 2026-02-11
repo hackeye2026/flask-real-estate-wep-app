@@ -1,0 +1,85 @@
+
+      .bd-placeholder-img {
+        font-size: 1.125rem;
+        text-anchor: middle;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        user-select: none;
+      }
+
+      @media (min-width: 768px) {
+        .bd-placeholder-img-lg {
+          font-size: 3.5rem;
+        }
+      }
+
+      /* Modern Profile Section Styles */
+      .navbar-profile-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-right: 0.5rem;
+      }
+
+      .navbar-profile-img {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        object-fit: cover;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .navbar-profile-img:hover {
+        border-color: rgba(255, 255, 255, 0.7);
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .navbar-profile-name {
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .navbar-profile-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+      }
+
+      .navbar-profile-wrapper:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      @media (max-width: 576px) {
+        .navbar-profile-name {
+          display: none;
+        }
+
+        .navbar-profile-img {
+          width: 38px;
+          height: 38px;
+        }
+
+        .navbar-profile-section {
+          gap: 0.5rem;
+          margin-right: 0.25rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .navbar-profile-wrapper {
+          padding: 0.4rem 0.8rem;
+        }
+      }

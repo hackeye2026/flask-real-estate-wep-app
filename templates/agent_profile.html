@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+
+<div class="container mt-5 py-5">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card p-3 shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ url_for('static', filename='uploads/' + (agent.profile.profile_picture if agent and agent.profile and agent.profile.profile_picture else 'placeholder-profile.png')) }}" alt="Agent" class="rounded-circle" style="width:84px;height:84px;object-fit:cover;">
+          <div>
+            <h4 class="mb-0" style="text-transform:capitalize;">{{ agent.surname }} {{ agent.othernames }}</h4>
+            <div class="small text-muted">Agent</div>
+            <div class="mt-2 small">Member since {{ agent.created_at.strftime('%b %Y') if agent.created_at else '' }}</div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+        <div>
+          <div class="small text-muted">Contact</div>
+          <div class="fw-semibold">{{ agent.profile.phone if agent and agent.profile and agent.profile.phone else '—' }}</div>
+          <div class="small text-muted mt-2">Email</div>
+          <div class="fw-semibold text-truncate">{{ agent.email }}</div>
+        </div>
+
+        <hr class="my-3">
+        <div>
+          <div class="small text-muted">About</div>
+          <p class="small text-muted mt-1">{{ agent.profile.bio or 'No description provided yet.' }}</p>
+        </div>
+
+        <hr class="my-3">
+        <div>
+          <div class="small text-muted">Listings</div>
+          <div class="h3 mb-0">{{ properties|length }}</div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-accent btn-sm btn-contact" data-phone="{{ agent.profile.phone if agent and agent.profile else '' }}" data-agent="{{ (agent.surname ~ ' ' ~ agent.othernames)|e }}" data-email="{{ agent.email }}">Contact Agent</button>
+          <a href="{{ url_for('auth.dashboard_properties') }}" class="btn btn-outline-secondary btn-sm">Manage listings</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <h3>Properties by {{ agent.surname }} {{ agent.othernames }}</h3>
+      <div class="row g-4 mt-2">
+        {% if properties and properties|length > 0 %}
+          {% for p in properties %}
+          <div class="col-sm-6">
+            <div class="card prop-card h-100 shadow-sm">
+              <div class="prop-hero" style="background-image: url('{{ url_for('static', filename='uploads/' + (p.images.split(',')[0] if p.images else 'placeholder.png')) }}')">
+                <div class="prop-overlay"></div>
+                <div class="prop-top">
+                  <span class="badge bg-white text-dark" style ="text-transform:capitalize;">{{ p.listing_type or 'For Sale' }}</span>
+                </div>
+                <div class="prop-price">{{ p.price and ('₦' ~ ('%.0f'|format(p.price))) or '—' }}</div>
+              </div>
+              <div class="card-body">
+                <h5 class="card-title">{{ p.title }}</h5>
+                <p class="text-muted small mb-2">📍{{ p.address or 'Address not set' }}</p>
+                <p class="mb-2 text-muted small">{{ p.description[:100] ~ ('...' if p.description and p.description|length > 100 else '') }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="meta small text-muted">
+                    <i class="fa-solid fa-bed me-1"></i> {{ p.bedrooms or '-' }}
+                    <span class="mx-2">•</span>
+                    <i class="fa-solid fa-bath me-1"></i> {{ p.bathrooms or '-' }}
+                    <span class="mx-2">•</span>
+                    <i class="fa-solid fa-ruler-combined me-1"></i> {{ p.area or '-' }}
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary btn-view" data-id="{{ p.id }}" data-title="{{ p.title|e }}" data-address="{{ p.address|e }}" data-desc="{{ (p.description or '')|e }}" data-price="{{ p.price or '' }}" data-images="{{ p.images or '' }}" data-bedrooms="{{ p.bedrooms or '' }}" data-bathrooms="{{ p.bathrooms or '' }}" data-area="{{ p.area or '' }}" data-agent="{{ (agent.surname ~ ' ' ~ agent.othernames)|e }}">View</button>
+                    <button type="button" class="btn btn-sm btn-contact btn-gradient" data-phone="{{ agent.profile.phone if agent and agent.profile else '' }}" data-agent="{{ (agent.surname ~ ' ' ~ agent.othernames)|e }}" data-email="{{ agent.email }}">Contact</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">This agent has no active listings yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include 'includes/property_popover.html' %}
+
+{% endblock content %}

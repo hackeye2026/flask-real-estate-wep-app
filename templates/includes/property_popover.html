@@ -1,0 +1,143 @@
+<!-- Property popover/modal include: used on index and all_properties -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+
+<div id="propertyPopover" class="property-popover" aria-hidden="true" style="display:none; position:absolute;">
+  <div class="popover-arrow" aria-hidden="true"></div>
+  <div class="popover-content p-0">
+    <div class="property-card-modern d-flex w-100 h-100">
+
+      <div class="media-section d-flex flex-column">
+        <div class="media-top">
+          <img id="popoverImage" class="popover-image main-image rounded-top" alt="Property image" />
+        </div>
+        <div id="popoverThumbs" class="thumbs d-flex gap-2 p-2" style="display:none; overflow:auto;"></div>
+      </div>
+
+      <div class="details-section p-3 flex-grow-1 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <h6 id="popoverTitle" class="mb-0 fw-semibold">Property</h6>
+          <button type="button" class="popover-close btn-close" aria-label="Close"></button>
+        </div>
+
+        <div id="popoverAddress" class="text-muted small mb-2"></div>
+
+        <div class="meta d-flex gap-2 align-items-center mb-2">
+          <div class="meta-item small text-muted"><i class="fa-solid fa-bed me-1"></i><span id="popoverBeds">-</span></div>
+          <div class="meta-item small text-muted"><i class="fa-solid fa-bath me-1"></i><span id="popoverBaths">-</span></div>
+          <div class="meta-item small text-muted"><i class="fa-solid fa-ruler-combined me-1"></i><span id="popoverArea">- sqft</span></div>
+        </div>
+
+        <p id="popoverDescription" class="text-muted small mb-2"></p>
+
+        <div class="mt-auto d-flex justify-content-between align-items-center">
+          <div class="fw-bold text-primary h6 mb-0" id="popoverPrice"></div>
+          <div class="d-flex gap-2 align-items-center">
+            <a href="#" class="btn btn-sm btn-gradient popover-contact"><i class="fa-solid fa-envelope me-1"></i>Contact</a>
+          </div>
+        </div>
+
+        <div class="mt-2 small text-muted">Agent: <span id="popoverAgent">—</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Popover script: uses delegation so it works after AJAX updates
+(function(){
+  try{
+    const pop = document.getElementById('propertyPopover');
+    if (!pop) { console.warn('[popover] #propertyPopover not found'); return; }
+
+    // ensure popover is attached to document.body so absolute positioning is relative to the viewport
+    if (pop.parentElement !== document.body) document.body.appendChild(pop);
+    console.debug('[popover] init — attached to body');
+
+    const popClose = pop.querySelector('.popover-close');
+    function hidePop() { try{ pop.style.display = 'none'; pop.setAttribute('aria-hidden','true'); pop.classList.remove('popover-bottom'); pop.classList.remove('pop-visible'); }catch(e){console.error('[popover] hide error',e);} }
+
+    function showPopoverAbove(cardRect) {
+      try{
+        pop.style.display = 'block'; pop.style.visibility = 'hidden'; pop.setAttribute('aria-hidden','false');
+        pop.classList.remove('popover-bottom');
+        const popRect = pop.getBoundingClientRect();
+        const popW = popRect.width; const popH = popRect.height;
+
+        let left = cardRect.left + (cardRect.width - popW) / 2 + window.scrollX;
+        let top = cardRect.top - popH - 10 + window.scrollY;
+
+        if (top < 8 + window.scrollY) {
+          top = cardRect.bottom + 10 + window.scrollY;
+          pop.classList.add('popover-bottom');
+        }
+
+        const minLeft = 8 + window.scrollX; const maxLeft = document.documentElement.clientWidth - popW - 8 + window.scrollX;
+        left = Math.max(minLeft, Math.min(left, maxLeft));
+
+        pop.style.left = Math.round(left) + 'px';
+        pop.style.top = Math.round(top) + 'px';
+
+        pop.style.visibility = 'visible';
+        requestAnimationFrame(() => pop.classList.add('pop-visible'));
+      }catch(e){ console.error('[popover] show error', e); }
+    }
+
+    function handleViewClick(e){
+      try{
+        const btn = e.target.closest('.btn-view');
+        if (!btn) return;
+        console.debug('[popover] view click', btn);
+        e.stopPropagation();
+        const card = btn.closest('.prop-card') || btn.closest('.card') || btn;
+        if(!card) { console.warn('[popover] no card element for button', btn); return; }
+        const rect = card.getBoundingClientRect();
+
+        const title = btn.dataset.title || 'Property';
+        const address = btn.dataset.address || '';
+        const desc = btn.dataset.desc || btn.dataset.description || '';
+        const price = btn.dataset.price ? '₦' + parseFloat(btn.dataset.price).toLocaleString() : '—';
+        const images = btn.dataset.images ? btn.dataset.images.split(',').filter(Boolean) : [];
+        const img = images.length ? '/static/uploads/' + images[0] : 'https://via.placeholder.com/400x300?text=Property';
+
+        pop.querySelector('#popoverTitle').textContent = title;
+        pop.querySelector('#popoverAddress').textContent = address;
+        pop.querySelector('#popoverDescription').textContent = desc.length > 120 ? (desc.slice(0,117) + '...') : desc;
+        pop.querySelector('#popoverPrice').textContent = price;
+        pop.querySelector('#popoverImage').src = img;
+
+        pop.querySelector('#popoverBeds').textContent = (btn.dataset.bedrooms && btn.dataset.bedrooms.length) ? btn.dataset.bedrooms : '-';
+        pop.querySelector('#popoverBaths').textContent = (btn.dataset.bathrooms && btn.dataset.bathrooms.length) ? btn.dataset.bathrooms : '-';
+        pop.querySelector('#popoverArea').textContent = (btn.dataset.area && btn.dataset.area.length) ? (btn.dataset.area + ' sqft') : '- sqft';
+        pop.querySelector('#popoverAgent').textContent = (btn.dataset.agent && btn.dataset.agent.length) ? btn.dataset.agent : '—';
+
+        showPopoverAbove(rect);
+      }catch(err){ console.error('[popover] handleViewClick error', err); }
+    }
+
+    // delegation
+    document.addEventListener('click', handleViewClick);
+
+    // direct fallback for existing buttons (in case delegation is prevented by other libraries)
+    function attachDirect(){
+      document.querySelectorAll('.btn-view').forEach(b => {
+        try{
+          if (b.dataset.__popoverBound) return;
+          b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); handleViewClick(e); });
+          b.dataset.__popoverBound = '1';
+        }catch(e){console.error('[popover] attachDirect error', e);}
+      });
+    }
+
+    attachDirect();
+    popClose.addEventListener('click', (e) => { e.stopPropagation(); hidePop(); });
+    document.addEventListener('click', (e) => { if (!pop.contains(e.target)) hidePop(); });
+    window.addEventListener('scroll', hidePop, { passive: true });
+    window.addEventListener('resize', hidePop);
+
+    // expose for re-init if needed (keeps API stable)
+    window.__initPropertyPopover = function(){ attachDirect(); console.debug('[popover] re-init'); };
+
+  }catch(e){ console.error('[popover] init error', e); }
+})();
+</script>

@@ -1,0 +1,291 @@
+<style>
+  /* Modern Property Cards */
+  .prop-card {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: white;
+  }
+
+  .prop-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .prop-hero {
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prop-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .prop-card:hover .prop-hero::after {
+    opacity: 1;
+  }
+
+  .prop-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 100%);
+  }
+
+  .prop-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+  }
+
+  .prop-top .badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 0.5rem 1.2rem !important;
+    border-radius: 20px !important;
+    font-weight: 700 !important;
+    font-size: 0.8rem !important;
+    text-transform: capitalize;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+
+  .prop-top .fav-btn {
+    background: rgba(255, 255, 255, 0.95) !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    color: #f5576c !important;
+  }
+
+  .prop-top .fav-btn:hover {
+    background: white !important;
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .prop-price {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 800;
+    z-index: 2;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+
+  .card-body {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .uploader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .uploader-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+  }
+
+  .uploader-name {
+    font-weight: 700;
+    color: #111827;
+    text-transform: capitalize;
+    font-size: 0.95rem !important;
+  }
+
+  .uploader-role {
+    font-size: 0.8rem;
+    color: #9ca3af;
+  }
+
+  .card-title {
+    font-weight: 700;
+    color: #111827;
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .prop-card .card-body p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Button Styles */
+  .prop-card .btn-sm {
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+  }
+
+  .btn-outline-primary {
+    border: 2px solid #667eea;
+    color: #667eea;
+    background: white;
+  }
+
+  .btn-outline-primary:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-secondary, .btn-outline-danger {
+    border-radius: 8px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-secondary {
+    border-color: #e5e7eb;
+    color: #6b7280;
+  }
+
+  .btn-outline-secondary:hover {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-danger {
+    border-color: #fee2e2;
+    color: #dc2626;
+  }
+
+  .btn-outline-danger:hover {
+    background: #dcfce7;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+  }
+
+  /* Action container */
+  .prop-card .d-flex.justify-content-end {
+    margin-top: auto;
+    gap: 0.5rem;
+  }
+
+  .prop-card .d-flex.gap-2 {
+    flex-wrap: wrap;
+  }
+
+  /* Empty state */
+  .card.p-4.text-center {
+    border: 2px dashed #e5e7eb;
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    border-radius: 16px;
+  }
+
+  .card.p-4.text-center h5 {
+    color: #374151;
+    font-weight: 700;
+  }
+
+  .card.p-4.text-center p {
+    color: #6b7280;
+  }
+</style>
+
+<div class="row g-4">
+  {% if properties and properties|length > 0 %}
+    {% for p in properties %}
+      <div class="col-sm-6 col-lg-4" data-property-id="{{ p.id }}" data-property-title="{{ p.title }}" data-property-address="{{ p.address or '' }}" data-property-description="{{ p.description or '' }}" data-property-lga="{{ p.lga or '' }}" data-property-area="{{ p.area or '' }}">
+        <div class="card prop-card shadow-sm">
+          <div class="prop-hero" style="background-image: url('{{ url_for('static', filename='uploads/' + (p.images.split(',')[0] if p.images else 'placeholder.png')) }}')">
+            <div class="prop-overlay"></div>
+            <div class="prop-top">
+              <span class="badge bg-white text-dark" style ="text-transform:capitalize;">{{ p.listing_type or 'For Sale' }}</span>
+              <button class="btn btn-sm btn-white fav-btn"><i class="fa-regular fa-heart"></i></button>
+            </div>
+            <div class="prop-price">{{ p.price and ('₦' ~ ('%.0f'|format(p.price))) or '—' }}</div>
+          </div>
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center uploader">
+                <a href="{{ url_for('auth.agent_properties', user_id=p.user.id) if p.user else '#' }}" class="d-flex align-items-center text-decoration-none">
+                  <img src="{{ url_for('static', filename='uploads/' + (p.user.profile.profile_picture if p.user and p.user.profile and p.user.profile.profile_picture else 'placeholder-profile.png')) }}" alt="Uploader" class="uploader-img me-2">
+                  <div>
+                    <div class="uploader-name small fw-bold" style ="text-transform:capitalize; color:inherit;">{{ (p.user.surname ~ ' ' ~ p.user.othernames) if p.user else 'Agent' }}</div>
+                    <div class="uploader-role small text-muted">Agent</div>
+                  </div>
+                </a>
+              </div>
+            </div>
+
+            <h5 class="card-title">{{ p.title }}</h5>
+            <p class="text-muted small mb-2">📍{{ p.address or 'Address not set' }}{% if p.lga or p.state %} <span class="text-muted">— {{ p.lga or '' }}{% if p.state %}, {{ p.state }}{% endif %}</span>{% endif %}</p>
+            <p class="mb-2 text-muted small">{{ p.description[:80] ~ ('...' if p.description and p.description|length > 80 else '') }}</p>
+            <div class="d-flex justify-content-end align-items-center">
+              <div class="d-flex gap-2 align-items-center">
+                <a href="{{ url_for('auth.properties_details', property_id=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-eye me-1"></i> View</a>
+                {#<button type="button" 
+                  class="btn btn-sm btn-contact btn-gradient" 
+                  data-phone="{{ p.user.profile.phone if p.user and p.user.profile else '' }}" 
+                  data-agent="{{ ((p.user.surname ~ ' ' ~ p.user.othernames) if p.user else '')|e }}" 
+                  data-email="customercare@celtineproperties.com">
+                    <i class="fa-solid fa-phone me-1"></i> Contact
+                </button>#}
+                {% if session.get('user_id') and session.get('user_id') == p.user_id %}
+                <a href="{{ url_for('auth.edit_property', property_id=p.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>
+                <form method="post" action="{{ url_for('auth.delete_property', property_id=p.id) }}" class="d-inline delete-form" data-title="{{ p.title|e }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-delete"><i class="fa-solid fa-trash me-1"></i>Delete</button>
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="card p-4 text-center">
+        <h5 class="mb-2">No properties yet</h5>
+        <p class="text-muted">Add your first property to get started.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>

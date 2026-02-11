@@ -1,0 +1,35 @@
+{
+  "Lagos": {
+    "Agege": ["Abule Egba", "Agege", "Agege Pen Cinema", "Alimosho", "Dopemu", "Fagba", "Ijaiye", "Pen Cinema"],
+    "Ajeromi-Ifelodun": ["Ajeromi", "Apapa-Iganmu", "Ijora", "Ifelodun", "Tin Can Island"],
+    "Alimosho": ["Abule Egba", "Agbagada", "Ayobo", "Iyana Ipaja", "Ipaja Road", "Irepodun"],
+    "Amuwo-Odofin": ["Amuwo", "Festac Town", "Kirikiri", "Mile 2", "Mopol", "Tin Can"],
+    "Apapa": ["Apapa Town", "Apapa Port", "Bulk Terminal", "Liverpool", "Mabadeje", "National Park"],
+    "Badagry": ["Badagry Town", "Epe", "Ikoga", "Jebba", "Olorunda", "Topo"],
+    "Bariga": ["Abesan", "Bariga", "Idumota", "Shomolu", "Surulere"],
+    "Epe": ["Akodo Ise", "Epe Town", "Eputu", "Iwopin", "Lekki Epe Corridor", "Ogbo Lekki"],
+    "Eti-Osa": ["Ajah", "Ikate", "Ikoyi", "Lakeshore", "Lekki Phase 1", "Lekki Phase 2", "Lekki Phase 3", "Oniru"],
+    "Ibeju-Lekki": ["Akodo", "Dangote Refinery", "Eleko", "Ibeju", "Lekki Free Zone", "Moru", "Ogombo"],
+    "Ifako-Ijaiye": ["Agege Motor Road", "Ifako", "Ijaiye", "Ilupeju", "Oja"],
+    "Ikorodu": ["Ikorodu Town", "Ijede", "Imota", "Isheri", "Matogun", "Sagamu Road"],
+    "Ikeja": ["Alausa", "Alausa Shopping Complex", "Alesinloye Market", "Allen Avenue", "Ikeja GRA", "Ikeja Secretariat", "Mobolaji Bank Roundabout", "Opebi", "Secretariat Road"],
+    "Lagos Island": ["Ikoyi", "Lagos Island Town", "Lekki", "Oniru", "Obalende", "Eko Bridge"],
+    "Lagos Mainland": ["Bariga", "Ebute Metta", "Iddo", "Obalende", "Shomolu"],
+    "Lekki": ["Chevron", "Ikoyi", "Ikate", "Lekki Phase 1", "Lekki Phase 2", "Lekki Phase 3", "Lekki Phase 4", "Oniru"],
+    "Mushin": ["Aguda", "Challenge", "Ejigbo", "Ejigbo G.M.", "Ijegun", "Ijegun Road", "Ijesha", "Mushin Central"],
+    "Ojodu": ["Borehole Road", "Cowrie", "Akowonjo", "Ojodu Berger", "Ojodu Town"],
+    "Ojo": ["Aman", "Baruwa", "Levogodo", "Olushi", "Ojo Town"],
+    "Oshodi-Isolo": ["Ajao Estate", "Ejigbo", "Isolo Town", "Lapite", "Oshodi Roundabout"],
+    "Shomolu": ["Bariga Avenue", "Ogunlana", "Okunola", "Shomolu Central", "Tayo Road"],
+    "Surulere": ["Adeniran Ogunsanya Street", "Baba Yara", "Bullock Road", "Coker Road", "Iponri", "Mushin", "Shitta", "Surulere Town"],
+    "Yaba": ["Akoka", "Fadeyi", "Sabo", "Yaba Town"]
+  },
+  "Rivers": {
+    "Port Harcourt": ["Borikiri", "Diobu", "GRA", "Highgate", "Mile 1", "Mile 2", "Mile 3", "Rumuokoro"],
+    "Obio-Akpor": ["Bori Camp", "Choba", "Rumueme", "Rumuigbo", "Rumuodara", "Rumuowhara", "Woji"]
+  },
+  "FCT": {
+    "Abuja Municipal": ["Asokoro", "Garki 1", "Garki 2", "Gwarinpa", "Kado", "Kurudu", "Maitama", "Wuse 1", "Wuse 2"],
+    "Bwari": ["Bwari Town", "Karshi", "Mbora", "Mabushi", "Riyom"]
+  }
+}

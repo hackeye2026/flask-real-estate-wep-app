@@ -1,0 +1,86 @@
+<!-- Reusable delete confirmation modal (modernized) -->
+<div class="modal fade modal-modern" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" aria-labelledby="deleteConfirmTitle">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header border-0 py-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="delete-icon bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" aria-hidden="true" style="width:44px;height:44px;">
+            <i class="fas fa-trash fa-lg"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-0" id="deleteConfirmTitle">Delete property</h5>
+            <small class="text-muted">This action cannot be undone</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body py-3">
+        <p id="deleteConfirmText" class="mb-0">Are you sure you want to delete this property?</p>
+      </div>
+
+      <div class="modal-footer border-0 py-3">
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger btn-confirm"> 
+          <span class="btn-text">Delete</span>
+          <span class="btn-spinner visually-hidden" aria-hidden="true">&nbsp;&nbsp;<i class="fas fa-spinner fa-spin"></i></span>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>(function(){
+  const deleteModalEl = document.getElementById('deleteConfirmModal');
+  if (!deleteModalEl) return;
+  const deleteModal = new bootstrap.Modal(deleteModalEl);
+  const confirmBtn = document.getElementById('confirmDeleteBtn');
+  const btnText = confirmBtn.querySelector('.btn-text');
+  const btnSpinner = confirmBtn.querySelector('.btn-spinner');
+  let targetForm = null;
+  let delegated = false;
+
+  function handleDeleteClick(e){
+    const btn = e.target.closest('.btn-delete');
+    if(!btn) return;
+    e.preventDefault();
+    const form = btn.closest('form');
+    if(!form) return;
+    targetForm = form;
+    const title = form.dataset.title || (form.querySelector('.card-title') && form.querySelector('.card-title').textContent) || 'this item';
+    const text = `Are you sure you want to delete "${title}"? This action cannot be undone.`;
+    const txt = document.getElementById('deleteConfirmText');
+    if (txt) txt.textContent = text;
+    deleteModal.show();
+    setTimeout(() => { confirmBtn.focus(); }, 120);
+  }
+
+  function initDeleteModal(){
+    if(delegated) return;
+    delegated = true;
+    document.addEventListener('click', handleDeleteClick);
+  }
+
+  initDeleteModal();
+
+  confirmBtn.addEventListener('click', function(){
+    if (targetForm) {
+      confirmBtn.disabled = true;
+      btnText.textContent = 'Deleting...';
+      btnSpinner.classList.remove('visually-hidden');
+      targetForm.submit();
+    }
+  });
+
+  deleteModalEl.addEventListener('hidden.bs.modal', function(){
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      btnText.textContent = 'Delete';
+      btnSpinner.classList.add('visually-hidden');
+    }
+    targetForm = null;
+  });
+
+  // expose initializer so it can be called after AJAX replacing content
+  window.__initDeleteModal = initDeleteModal;
+})();</script>
